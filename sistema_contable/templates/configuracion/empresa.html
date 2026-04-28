@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Datos de Empresa{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-6 mx-auto">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white"><h4><i class="bi bi-building"></i> Datos de la Empresa</h4></div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre de la Empresa</label>
+                        <input type="text" class="form-control" name="nombre" required value="{{ empresa.nombre if empresa else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">NIT</label>
+                        <input type="text" class="form-control" name="nit" value="{{ empresa.nit if empresa else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Direccion</label>
+                        <input type="text" class="form-control" name="direccion" value="{{ empresa.direccion if empresa else '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Telefono</label>
+                        <input type="text" class="form-control" name="telefono" value="{{ empresa.telefono if empresa else '' }}">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-save"></i> Guardar Cambios</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

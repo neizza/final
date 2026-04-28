@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Nueva Cuenta{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h4><i class="bi bi-plus-circle"></i> Nueva Cuenta</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Nivel</label>
+                            <select class="form-select" name="nivel" id="nivel" required>
+                                <option value="1">1 - Grupo (1 digito)</option>
+                                <option value="2">2 - Subgrupo (2 digitos)</option>
+                                <option value="3" selected>3 - Cuenta (4 digitos)</option>
+                                <option value="4">4 - Subcuenta (6 digitos)</option>
+                                <option value="5">5 - Auxiliar (10 digitos)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Codigo</label>
+                            <input type="text" class="form-control" name="codigo" id="codigo" required maxlength="10" placeholder="Ej: 1101">
+                            <small class="text-muted" id="codigo-help">Ingrese 4 digitos</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Tipo</label>
+                            <select class="form-select" name="tipo" required>
+                                <option value="Activo">Activo</option>
+                                <option value="Pasivo">Pasivo</option>
+                                <option value="Patrimonio">Patrimonio</option>
+                                <option value="Ingreso">Ingreso</option>
+                                <option value="Gasto">Gasto</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Nombre de la Cuenta</label>
+                        <input type="text" class="form-control" name="nombre" required placeholder="Ej: Caja">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Cuenta Padre</label>
+                        <select class="form-select" name="cuenta_padre_id">
+                            <option value="">Sin cuenta padre (raiz)</option>
+                            {% for p in padres %}
+                            <option value="{{ p.id }}">{{ p.codigo }} - {{ p.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Glosa (descripcion)</label>
+                        <textarea class="form-control" name="glosa" rows="2" placeholder="Descripcion de la cuenta"></textarea>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('cuentas_lista') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow mt-3">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-info-circle"></i> Estructura de Codificacion (10 digitos)
+            </div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead><tr><th>Nivel</th><th>Digitos</th><th>Ejemplo</th><th>Descripcion</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>1</td><td>1</td><td>Activo</td></tr>
+                        <tr><td>2</td><td>2</td><td>11</td><td>Activo Corriente</td></tr>
+                        <tr><td>3</td><td>4</td><td>1101</td><td>Caja</td></tr>
+                        <tr><td>4</td><td>6</td><td>110101</td><td>Caja General</td></tr>
+                        <tr><td>5</td><td>10</td><td>1101010001</td><td>Caja Moneda Nacional</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+document.getElementById('nivel').addEventListener('change', function() {
+    const lengths = {1: 1, 2: 2, 3: 4, 4: 6, 5: 10};
+    const nivel = parseInt(this.value);
+    const len = lengths[nivel];
+    document.getElementById('codigo').setAttribute('maxlength', len);
+    document.getElementById('codigo-help').textContent = 'Ingrese ' + len + ' digito(s)';
+});
+</script>
+{% endblock %}

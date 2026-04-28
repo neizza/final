@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Estado de Resultados{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-8">
+        <h2><i class="bi bi-graph-up"></i> Estado de Resultados</h2>
+    </div>
+</div>
+
+<div class="card shadow mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-2">
+            <div class="col-md-4">
+                <label class="form-label">Fecha Desde</label>
+                <input type="date" class="form-control" name="fecha_desde" value="{{ fecha_desde }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Fecha Hasta</label>
+                <input type="date" class="form-control" name="fecha_hasta" value="{{ fecha_hasta }}">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button class="btn btn-secondary w-100"><i class="bi bi-search"></i> Generar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-10 mx-auto">
+        <div class="card shadow mb-3">
+            <div class="card-header bg-success text-white"><h5 class="mb-0">INGRESOS</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        {% for c in ingresos %}
+                        <tr>
+                            <td class="ps-{{ c.nivel * 2 }}">
+                                {% if c.nivel <= 2 %}<strong>{{ c.codigo }} {{ c.nombre }}</strong>
+                                {% else %}{{ c.codigo }} {{ c.nombre }}{% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if c.nivel >= 3 %}{{ "{:,.2f}".format(c.saldo) }}{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-success fw-bold">
+                            <td>TOTAL INGRESOS</td>
+                            <td class="text-end">{{ "{:,.2f}".format(total_ingresos) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow mb-3">
+            <div class="card-header bg-danger text-white"><h5 class="mb-0">GASTOS</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        {% for c in gastos %}
+                        <tr>
+                            <td class="ps-{{ c.nivel * 2 }}">
+                                {% if c.nivel <= 2 %}<strong>{{ c.codigo }} {{ c.nombre }}</strong>
+                                {% else %}{{ c.codigo }} {{ c.nombre }}{% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if c.nivel >= 3 %}{{ "{:,.2f}".format(c.saldo) }}{% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-danger fw-bold">
+                            <td>TOTAL GASTOS</td>
+                            <td class="text-end">{{ "{:,.2f}".format(total_gastos) }}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <div class="card shadow {{ 'border-success' if resultado >= 0 else 'border-danger' }}">
+            <div class="card-body text-center">
+                <h4>RESULTADO DEL EJERCICIO</h4>
+                <h2 class="{{ 'text-success' if resultado >= 0 else 'text-danger' }}">
+                    {{ "{:,.2f}".format(resultado) }} Bs
+                </h2>
+                <p class="text-muted">
+                    {% if resultado >= 0 %}UTILIDAD{% else %}PERDIDA{% endif %}
+                    (Ingresos {{ "{:,.2f}".format(total_ingresos) }} - Gastos {{ "{:,.2f}".format(total_gastos) }})
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

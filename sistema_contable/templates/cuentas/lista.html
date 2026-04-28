@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Plan de Cuentas{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-6">
+        <h2><i class="bi bi-list-nested"></i> Plan de Cuentas</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{{ url_for('cuentas_crear') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nueva Cuenta</a>
+    </div>
+</div>
+
+<div class="card shadow mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-2">
+            <div class="col-md-5">
+                <input type="text" class="form-control" name="buscar" placeholder="Buscar por codigo o nombre..." value="{{ buscar }}">
+            </div>
+            <div class="col-md-4">
+                <select class="form-select" name="tipo">
+                    <option value="">Todos los tipos</option>
+                    {% for t in ['Activo','Pasivo','Patrimonio','Ingreso','Gasto'] %}
+                    <option value="{{ t }}" {{ 'selected' if tipo_filtro == t }}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-secondary w-100"><i class="bi bi-search"></i> Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Codigo</th>
+                        <th>Nombre</th>
+                        <th>Tipo</th>
+                        <th>Nivel</th>
+                        <th>Cuenta Padre</th>
+                        <th>Glosa</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in cuentas %}
+                    <tr>
+                        <td><code class="nivel-{{ c.nivel }}">{{ c.codigo }}</code></td>
+                        <td class="nivel-indent-{{ c.nivel }}">
+                            {% if c.nivel == 1 %}<strong>{{ c.nombre }}</strong>
+                            {% elif c.nivel == 2 %}<strong>{{ c.nombre }}</strong>
+                            {% else %}{{ c.nombre }}{% endif %}
+                        </td>
+                        <td><span class="badge bg-{{ 'primary' if c.tipo == 'Activo' else ('danger' if c.tipo == 'Pasivo' else ('info' if c.tipo == 'Patrimonio' else ('success' if c.tipo == 'Ingreso' else 'warning'))) }}">{{ c.tipo }}</span></td>
+                        <td>{{ c.nivel }}</td>
+                        <td>{{ c.padre_codigo ~ ' - ' ~ c.padre_nombre if c.padre_codigo else '-' }}</td>
+                        <td>{{ c.glosa or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('cuentas_editar', cuenta_id=c.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                            <form method="POST" action="{{ url_for('cuentas_eliminar', cuenta_id=c.id) }}" class="d-inline" onsubmit="return confirm('Eliminar esta cuenta?')">
+                                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted">No se encontraron cuentas</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <small class="text-muted">Total: {{ cuentas|length }} cuentas</small>
+    </div>
+</div>
+{% endblock %}

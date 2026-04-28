@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Comprobantes{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-6">
+        <h2><i class="bi bi-receipt"></i> Comprobantes Contables</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{{ url_for('comprobantes_crear') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nuevo Comprobante</a>
+    </div>
+</div>
+
+<div class="card shadow mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-2">
+            <div class="col-md-3">
+                <select class="form-select" name="tipo">
+                    <option value="">Todos los tipos</option>
+                    <option value="Ingreso" {{ 'selected' if tipo_filtro == 'Ingreso' }}>Ingreso</option>
+                    <option value="Egreso" {{ 'selected' if tipo_filtro == 'Egreso' }}>Egreso</option>
+                    <option value="Diario" {{ 'selected' if tipo_filtro == 'Diario' }}>Diario</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <input type="date" class="form-control" name="fecha_desde" placeholder="Desde" value="{{ fecha_desde }}">
+            </div>
+            <div class="col-md-3">
+                <input type="date" class="form-control" name="fecha_hasta" placeholder="Hasta" value="{{ fecha_hasta }}">
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-secondary w-100"><i class="bi bi-search"></i> Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Numero</th>
+                        <th>Fecha</th>
+                        <th>Tipo</th>
+                        <th>Glosa</th>
+                        <th>Debe</th>
+                        <th>Haber</th>
+                        <th>Estado</th>
+                        <th>Elaborado por</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in comprobantes %}
+                    <tr>
+                        <td><a href="{{ url_for('comprobantes_ver', comprobante_id=c.id) }}">{{ c.numero }}</a></td>
+                        <td>{{ c.fecha }}</td>
+                        <td><span class="badge bg-{{ 'success' if c.tipo == 'Ingreso' else ('danger' if c.tipo == 'Egreso' else 'secondary') }}">{{ c.tipo }}</span></td>
+                        <td>{{ c.glosa or '-' }}</td>
+                        <td class="text-end">{{ "{:,.2f}".format(c.total_debe) }}</td>
+                        <td class="text-end">{{ "{:,.2f}".format(c.total_haber) }}</td>
+                        <td><span class="badge bg-{{ 'success' if c.estado == 'aprobado' else ('warning' if c.estado == 'borrador' else 'danger') }}">{{ c.estado }}</span></td>
+                        <td>{{ c.usuario_nombre or '-' }}</td>
+                        <td>
+                            <a href="{{ url_for('comprobantes_ver', comprobante_id=c.id) }}" class="btn btn-sm btn-outline-primary" title="Ver"><i class="bi bi-eye"></i></a>
+                            <a href="{{ url_for('comprobantes_imprimir', comprobante_id=c.id) }}" class="btn btn-sm btn-outline-secondary" title="Imprimir" target="_blank"><i class="bi bi-printer"></i></a>
+                            <a href="{{ url_for('comprobantes_pdf', comprobante_id=c.id) }}" class="btn btn-sm btn-outline-danger" title="PDF" target="_blank"><i class="bi bi-file-pdf"></i></a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="9" class="text-center text-muted">No se encontraron comprobantes</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <small class="text-muted">Total: {{ comprobantes|length }} comprobantes</small>
+    </div>
+</div>
+{% endblock %}

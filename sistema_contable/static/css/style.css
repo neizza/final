@@ -1,0 +1,113 @@
+/* Sistema Contable - Estilos */
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f4f6f9;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.container-fluid {
+    flex: 1;
+}
+
+/* Navbar */
+.navbar {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.navbar-brand {
+    font-weight: bold;
+    font-size: 1.2rem;
+}
+
+/* Cards */
+.card {
+    border: none;
+    border-radius: 10px;
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.card-header {
+    border-radius: 10px 10px 0 0 !important;
+}
+
+/* Tables */
+.table th {
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.table-dark th {
+    background-color: #2c3e50;
+}
+
+/* Nivel indentation for chart of accounts */
+.nivel-indent-1 { padding-left: 0.5rem !important; font-weight: bold; font-size: 1.05em; }
+.nivel-indent-2 { padding-left: 1.5rem !important; font-weight: bold; }
+.nivel-indent-3 { padding-left: 2.5rem !important; }
+.nivel-indent-4 { padding-left: 3.5rem !important; font-size: 0.95em; }
+.nivel-indent-5 { padding-left: 4.5rem !important; font-size: 0.9em; color: #555; }
+
+.nivel-1 { font-weight: bold; color: #2c3e50; }
+.nivel-2 { font-weight: bold; color: #34495e; }
+.nivel-3 { color: #2c3e50; }
+.nivel-4 { color: #555; }
+.nivel-5 { color: #777; font-size: 0.9em; }
+
+/* Dashboard cards */
+.card.bg-primary, .card.bg-success, .card.bg-info, .card.bg-warning {
+    border-radius: 15px;
+}
+
+/* Forms */
+.form-control:focus, .form-select:focus {
+    border-color: #2c3e50;
+    box-shadow: 0 0 0 0.2rem rgba(44, 62, 80, 0.25);
+}
+
+/* Badges */
+.badge {
+    font-weight: 500;
+    padding: 0.4em 0.8em;
+}
+
+/* Footer */
+footer {
+    margin-top: auto;
+}
+
+/* Print styles */
+@media print {
+    .navbar, footer, .no-print {
+        display: none !important;
+    }
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .nivel-indent-1, .nivel-indent-2, .nivel-indent-3,
+    .nivel-indent-4, .nivel-indent-5 {
+        padding-left: 0.5rem !important;
+    }
+}
+
+/* Alert animations */
+.alert {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}

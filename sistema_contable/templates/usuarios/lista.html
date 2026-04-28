@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Usuarios{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-6"><h2><i class="bi bi-people"></i> Usuarios</h2></div>
+    <div class="col-md-6 text-end">
+        <a href="{{ url_for('usuarios_crear') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nuevo Usuario</a>
+    </div>
+</div>
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped">
+                <thead class="table-dark">
+                    <tr><th>ID</th><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Fecha Creacion</th><th>Acciones</th></tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios %}
+                    <tr>
+                        <td>{{ u.id }}</td>
+                        <td>{{ u.username }}</td>
+                        <td>{{ u.nombre }}</td>
+                        <td><span class="badge bg-{{ 'danger' if u.rol == 'admin' else 'primary' }}">{{ u.rol }}</span></td>
+                        <td><span class="badge bg-{{ 'success' if u.activo else 'secondary' }}">{{ 'Activo' if u.activo else 'Inactivo' }}</span></td>
+                        <td>{{ u.fecha_creacion }}</td>
+                        <td><a href="{{ url_for('usuarios_editar', user_id=u.id) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
