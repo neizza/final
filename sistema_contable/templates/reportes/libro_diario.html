@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Libro Diario{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-6">
+        <h2><i class="bi bi-book"></i> Libro Diario</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{{ url_for('exportar_libro_diario_pdf', fecha_desde=fecha_desde, fecha_hasta=fecha_hasta) }}" class="btn btn-danger" target="_blank"><i class="bi bi-file-pdf"></i> PDF</a>
+        <a href="{{ url_for('exportar_libro_diario_excel', fecha_desde=fecha_desde, fecha_hasta=fecha_hasta) }}" class="btn btn-success"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+    </div>
+</div>
+
+<div class="card shadow mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-2">
+            <div class="col-md-4">
+                <label class="form-label">Fecha Desde</label>
+                <input type="date" class="form-control" name="fecha_desde" value="{{ fecha_desde }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Fecha Hasta</label>
+                <input type="date" class="form-control" name="fecha_hasta" value="{{ fecha_hasta }}">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button class="btn btn-secondary w-100"><i class="bi bi-search"></i> Filtrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover table-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>N&#176; Comp.</th>
+                        <th>Codigo</th>
+                        <th>Cuenta</th>
+                        <th>Glosa</th>
+                        <th class="text-end">Debe</th>
+                        <th class="text-end">Haber</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set ns = namespace(prev_comp='') %}
+                    {% for a in asientos %}
+                    {% if a.numero != ns.prev_comp %}
+                    {% if ns.prev_comp %}
+                    <tr class="table-light"><td colspan="7"></td></tr>
+                    {% endif %}
+                    {% set ns.prev_comp = a.numero %}
+                    {% endif %}
+                    <tr>
+                        <td>{{ a.fecha }}</td>
+                        <td><a href="{{ url_for('comprobantes_ver', comprobante_id=a.comp_id) }}">{{ a.numero }}</a></td>
+                        <td><code>{{ a.cuenta_codigo }}</code></td>
+                        <td>{{ a.cuenta_nombre }}</td>
+                        <td>{{ a.det_glosa or a.comp_glosa or '-' }}</td>
+                        <td class="text-end">{{ "{:,.2f}".format(a.debe) if a.debe else '' }}</td>
+                        <td class="text-end">{{ "{:,.2f}".format(a.haber) if a.haber else '' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="7" class="text-center text-muted">No hay asientos registrados</td></tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr class="table-dark fw-bold">
+                        <td colspan="5" class="text-end">TOTALES:</td>
+                        <td class="text-end">{{ "{:,.2f}".format(total_debe) }}</td>
+                        <td class="text-end">{{ "{:,.2f}".format(total_haber) }}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

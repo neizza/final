@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Libro Mayor{% endblock %}
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-6">
+        <h2><i class="bi bi-journal-text"></i> Libro Mayor</h2>
+    </div>
+    <div class="col-md-6 text-end">
+        {% if cuenta_id %}
+        <a href="{{ url_for('exportar_libro_mayor_excel', cuenta_id=cuenta_id, fecha_desde=fecha_desde, fecha_hasta=fecha_hasta) }}" class="btn btn-success"><i class="bi bi-file-earmark-excel"></i> Excel</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card shadow mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-2">
+            <div class="col-md-4">
+                <label class="form-label">Cuenta</label>
+                <select class="form-select" name="cuenta_id" required>
+                    <option value="">Seleccionar cuenta</option>
+                    {% for c in cuentas %}
+                    <option value="{{ c.id }}" {{ 'selected' if cuenta_id == c.id|string }}>{{ c.codigo }} - {{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Fecha Desde</label>
+                <input type="date" class="form-control" name="fecha_desde" value="{{ fecha_desde }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Fecha Hasta</label>
+                <input type="date" class="form-control" name="fecha_hasta" value="{{ fecha_hasta }}">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-secondary w-100"><i class="bi bi-search"></i> Ver</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if cuenta_info %}
+<div class="card shadow">
+    <div class="card-header bg-dark text-white">
+        <strong>{{ cuenta_info.codigo }} - {{ cuenta_info.nombre }}</strong>
+        <span class="badge bg-info ms-2">{{ cuenta_info.tipo }}</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover table-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Fecha</th>
+                        <th>N&#176; Comp.</th>
+                        <th>Glosa</th>
+                        <th class="text-end">Debe</th>
+                        <th class="text-end">Haber</th>
+                        <th class="text-end">Saldo</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for m in movimientos %}
+                    <tr>
+                        <td>{{ m.fecha }}</td>
+                        <td>{{ m.numero }}</td>
+                        <td>{{ m.glosa or '-' }}</td>
+                        <td class="text-end">{{ "{:,.2f}".format(m.debe) if m.debe else '' }}</td>
+                        <td class="text-end">{{ "{:,.2f}".format(m.haber) if m.haber else '' }}</td>
+                        <td class="text-end fw-bold">{{ "{:,.2f}".format(m.saldo) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center text-muted">No hay movimientos</td></tr>
+                    {% endfor %}
+                </tbody>
+                {% if movimientos %}
+                <tfoot>
+                    <tr class="table-dark fw-bold">
+                        <td colspan="3" class="text-end">TOTALES:</td>
+                        <td class="text-end">{{ "{:,.2f}".format(movimientos|sum(attribute='debe')) }}</td>
+                        <td class="text-end">{{ "{:,.2f}".format(movimientos|sum(attribute='haber')) }}</td>
+                        <td class="text-end">{{ "{:,.2f}".format(movimientos[-1].saldo) }}</td>
+                    </tr>
+                </tfoot>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

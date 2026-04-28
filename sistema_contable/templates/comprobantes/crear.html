@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}Nuevo Comprobante{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <h4><i class="bi bi-plus-circle"></i> Nuevo Comprobante Contable</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="form-comprobante">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Fecha</label>
+                            <input type="date" class="form-control" name="fecha" required value="{{ now.strftime('%Y-%m-%d') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Tipo de Comprobante</label>
+                            <select class="form-select" name="tipo" required>
+                                <option value="Ingreso">Comprobante de Ingreso</option>
+                                <option value="Egreso">Comprobante de Egreso</option>
+                                <option value="Diario" selected>Comprobante Diario</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Glosa General</label>
+                            <input type="text" class="form-control" name="glosa" placeholder="Descripcion del comprobante">
+                        </div>
+                    </div>
+
+                    <h5 class="mt-4"><i class="bi bi-list-ul"></i> Detalle del Comprobante</h5>
+                    <div class="table-responsive">
+                        <table class="table table-bordered" id="tabla-detalle">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th style="width:30%">Cuenta</th>
+                                    <th style="width:25%">Glosa</th>
+                                    <th style="width:18%">Debe</th>
+                                    <th style="width:18%">Haber</th>
+                                    <th style="width:9%"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="detalle-body">
+                                <tr class="fila-detalle">
+                                    <td>
+                                        <select class="form-select form-select-sm" name="cuenta_id[]" required>
+                                            <option value="">Seleccionar cuenta</option>
+                                            {% for c in cuentas %}
+                                            <option value="{{ c.id }}">{{ c.codigo }} - {{ c.nombre }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td><input type="text" class="form-control form-control-sm" name="glosa_det[]" placeholder="Glosa"></td>
+                                    <td><input type="number" class="form-control form-control-sm debe-input" name="debe[]" step="0.01" min="0" value="0" onchange="calcularTotales()"></td>
+                                    <td><input type="number" class="form-control form-control-sm haber-input" name="haber[]" step="0.01" min="0" value="0" onchange="calcularTotales()"></td>
+                                    <td><button type="button" class="btn btn-sm btn-danger" onclick="eliminarFila(this)"><i class="bi bi-trash"></i></button></td>
+                                </tr>
+                                <tr class="fila-detalle">
+                                    <td>
+                                        <select class="form-select form-select-sm" name="cuenta_id[]" required>
+                                            <option value="">Seleccionar cuenta</option>
+                                            {% for c in cuentas %}
+                                            <option value="{{ c.id }}">{{ c.codigo }} - {{ c.nombre }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    <td><input type="text" class="form-control form-control-sm" name="glosa_det[]" placeholder="Glosa"></td>
+                                    <td><input type="number" class="form-control form-control-sm debe-input" name="debe[]" step="0.01" min="0" value="0" onchange="calcularTotales()"></td>
+                                    <td><input type="number" class="form-control form-control-sm haber-input" name="haber[]" step="0.01" min="0" value="0" onchange="calcularTotales()"></td>
+                                    <td><button type="button" class="btn btn-sm btn-danger" onclick="eliminarFila(this)"><i class="bi bi-trash"></i></button></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-secondary">
+                                    <td colspan="2" class="text-end"><strong>TOTALES:</strong></td>
+                                    <td><strong id="total-debe">0.00</strong></td>
+                                    <td><strong id="total-haber">0.00</strong></td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">
+                                        <span id="validacion-msg" class="text-muted">Debe = Haber</span>
+                                    </td>
+                                    <td colspan="3" class="text-end">
+                                        <strong>Diferencia: <span id="diferencia">0.00</span></strong>
+                                    </td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <button type="button" class="btn btn-success mb-3" onclick="agregarFila()">
+                        <i class="bi bi-plus"></i> Agregar Linea
+                    </button>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('comprobantes_lista') }}" class="btn btn-secondary"><i class="bi bi-arrow-left"></i> Volver</a>
+                        <button type="submit" class="btn btn-primary" id="btn-guardar"><i class="bi bi-save"></i> Guardar Comprobante</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script>
+var cuentasOptions = '';
+{% for c in cuentas %}
+cuentasOptions += '<option value="{{ c.id }}">{{ c.codigo }} - {{ c.nombre }}</option>';
+{% endfor %}
+
+function agregarFila() {
+    var tbody = document.getElementById('detalle-body');
+    var tr = document.createElement('tr');
+    tr.className = 'fila-detalle';
+    tr.innerHTML = '<td><select class="form-select form-select-sm" name="cuenta_id[]" required><option value="">Seleccionar cuenta</option>' + cuentasOptions + '</select></td>' +
+        '<td><input type="text" class="form-control form-control-sm" name="glosa_det[]" placeholder="Glosa"></td>' +
+        '<td><input type="number" class="form-control form-control-sm debe-input" name="debe[]" step="0.01" min="0" value="0" onchange="calcularTotales()"></td>' +
+        '<td><input type="number" class="form-control form-control-sm haber-input" name="haber[]" step="0.01" min="0" value="0" onchange="calcularTotales()"></td>' +
+        '<td><button type="button" class="btn btn-sm btn-danger" onclick="eliminarFila(this)"><i class="bi bi-trash"></i></button></td>';
+    tbody.appendChild(tr);
+}
+
+function eliminarFila(btn) {
+    var filas = document.querySelectorAll('.fila-detalle');
+    if (filas.length > 2) {
+        btn.closest('tr').remove();
+        calcularTotales();
+    } else {
+        alert('Debe tener al menos 2 lineas de detalle.');
+    }
+}
+
+function calcularTotales() {
+    var debes = document.querySelectorAll('.debe-input');
+    var haberes = document.querySelectorAll('.haber-input');
+    var totalDebe = 0, totalHaber = 0;
+    debes.forEach(function(el) { totalDebe += parseFloat(el.value) || 0; });
+    haberes.forEach(function(el) { totalHaber += parseFloat(el.value) || 0; });
+    document.getElementById('total-debe').textContent = totalDebe.toFixed(2);
+    document.getElementById('total-haber').textContent = totalHaber.toFixed(2);
+    var diff = Math.abs(totalDebe - totalHaber);
+    document.getElementById('diferencia').textContent = diff.toFixed(2);
+    var msg = document.getElementById('validacion-msg');
+    if (diff < 0.01 && totalDebe > 0) {
+        msg.textContent = 'Cuadrado correctamente';
+        msg.className = 'text-success fw-bold';
+    } else if (totalDebe > 0 || totalHaber > 0) {
+        msg.textContent = 'Descuadrado - Debe = Haber es obligatorio';
+        msg.className = 'text-danger fw-bold';
+    } else {
+        msg.textContent = 'Debe = Haber';
+        msg.className = 'text-muted';
+    }
+}
+
+document.getElementById('form-comprobante').addEventListener('submit', function(e) {
+    var totalDebe = parseFloat(document.getElementById('total-debe').textContent);
+    var totalHaber = parseFloat(document.getElementById('total-haber').textContent);
+    if (Math.abs(totalDebe - totalHaber) > 0.009) {
+        e.preventDefault();
+        alert('El comprobante no cuadra. Debe (' + totalDebe.toFixed(2) + ') debe ser igual a Haber (' + totalHaber.toFixed(2) + ')');
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

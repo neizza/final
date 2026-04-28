@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Sistema Contable{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2><i class="bi bi-speedometer2"></i> Panel Principal</h2>
+        <hr>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white shadow">
+            <div class="card-body text-center">
+                <i class="bi bi-list-nested" style="font-size:2rem"></i>
+                <h3>{{ total_cuentas }}</h3>
+                <p class="mb-0">Cuentas Activas</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white shadow">
+            <div class="card-body text-center">
+                <i class="bi bi-receipt" style="font-size:2rem"></i>
+                <h3>{{ total_comprobantes }}</h3>
+                <p class="mb-0">Comprobantes</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white shadow">
+            <div class="card-body text-center">
+                <i class="bi bi-arrow-up-circle" style="font-size:2rem"></i>
+                <h3>{{ "{:,.2f}".format(total_debe) }}</h3>
+                <p class="mb-0">Total Debe</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark shadow">
+            <div class="card-body text-center">
+                <i class="bi bi-arrow-down-circle" style="font-size:2rem"></i>
+                <h3>{{ "{:,.2f}".format(total_haber) }}</h3>
+                <p class="mb-0">Total Haber</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-clock-history"></i> Ultimos Comprobantes
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Numero</th>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Debe</th>
+                                <th>Haber</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in ultimos %}
+                            <tr>
+                                <td><a href="{{ url_for('comprobantes_ver', comprobante_id=c.id) }}">{{ c.numero }}</a></td>
+                                <td>{{ c.fecha }}</td>
+                                <td><span class="badge bg-{{ 'success' if c.tipo == 'Ingreso' else ('danger' if c.tipo == 'Egreso' else 'secondary') }}">{{ c.tipo }}</span></td>
+                                <td>{{ "{:,.2f}".format(c.total_debe) }}</td>
+                                <td>{{ "{:,.2f}".format(c.total_haber) }}</td>
+                                <td><span class="badge bg-{{ 'success' if c.estado == 'aprobado' else ('warning' if c.estado == 'borrador' else 'danger') }}">{{ c.estado }}</span></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="6" class="text-center text-muted">No hay comprobantes registrados</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header bg-dark text-white">
+                <i class="bi bi-lightning"></i> Accesos Rapidos
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('comprobantes_crear') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-plus-circle"></i> Nuevo Comprobante
+                    </a>
+                    <a href="{{ url_for('cuentas_crear') }}" class="btn btn-outline-success">
+                        <i class="bi bi-plus-circle"></i> Nueva Cuenta
+                    </a>
+                    <a href="{{ url_for('libro_diario') }}" class="btn btn-outline-info">
+                        <i class="bi bi-book"></i> Libro Diario
+                    </a>
+                    <a href="{{ url_for('libro_mayor') }}" class="btn btn-outline-warning">
+                        <i class="bi bi-journal-text"></i> Libro Mayor
+                    </a>
+                    <a href="{{ url_for('balance_general') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-bar-chart"></i> Balance General
+                    </a>
+                    <a href="{{ url_for('estado_resultados') }}" class="btn btn-outline-dark">
+                        <i class="bi bi-graph-up"></i> Estado de Resultados
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

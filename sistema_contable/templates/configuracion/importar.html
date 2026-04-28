@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Importar desde Excel{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h2><i class="bi bi-file-earmark-excel"></i> Importar desde Excel</h2>
+        <div class="card shadow mt-3">
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de Importacion</label>
+                        <select class="form-select" name="tipo_import" id="tipo_import">
+                            <option value="cuentas">Plan de Cuentas</option>
+                            <option value="comprobantes">Comprobantes Contables</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Archivo Excel (.xlsx)</label>
+                        <input type="file" class="form-control" name="archivo" accept=".xlsx,.xls" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-upload"></i> Importar</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow mt-3">
+            <div class="card-header bg-info text-white"><h5>Formato Requerido</h5></div>
+            <div class="card-body">
+                <div id="formato-cuentas">
+                    <h6>Para Plan de Cuentas:</h6>
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-dark"><tr><th>Codigo</th><th>Nombre</th><th>Tipo</th><th>Nivel</th><th>Glosa</th></tr></thead>
+                        <tbody>
+                            <tr><td>1101</td><td>Caja</td><td>Activo</td><td>3</td><td>Efectivo en caja</td></tr>
+                            <tr><td>110101</td><td>Caja General</td><td>Activo</td><td>4</td><td>Caja principal</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div id="formato-comprobantes" style="display:none">
+                    <h6>Para Comprobantes:</h6>
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-dark"><tr><th>Fecha</th><th>Tipo</th><th>Glosa</th><th>Cuenta_Codigo</th><th>Glosa_Detalle</th><th>Debe</th><th>Haber</th></tr></thead>
+                        <tbody>
+                            <tr><td>2024-01-15</td><td>Diario</td><td>Asiento apertura</td><td>1101</td><td>Aporte inicial</td><td>10000</td><td>0</td></tr>
+                            <tr><td>2024-01-15</td><td>Diario</td><td>Asiento apertura</td><td>3101</td><td>Capital social</td><td>0</td><td>10000</td></tr>
+                        </tbody>
+                    </table>
+                    <small class="text-muted">Filas con la misma Fecha+Tipo+Glosa se agrupan en un solo comprobante.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% block extra_js %}
+<script>
+document.getElementById('tipo_import').addEventListener('change', function() {
+    document.getElementById('formato-cuentas').style.display = this.value === 'cuentas' ? 'block' : 'none';
+    document.getElementById('formato-comprobantes').style.display = this.value === 'comprobantes' ? 'block' : 'none';
+});
+</script>
+{% endblock %}
+{% endblock %}
